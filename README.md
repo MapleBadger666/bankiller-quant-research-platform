@@ -6,8 +6,7 @@ combines standardized market-data handling, forward-return construction,
 Spearman Rank IC analysis, quantile-based evaluation, long-short diagnostics,
 and reproducible validation.
 
-This public repository is a curated research showcase for Statistics and
-Applied Statistics graduate admissions. Financial markets are the application
+This public repository presents the statistical research components of Bankiller, with emphasis on cross-sectional signal evaluation, temporal data integrity, and reproducible empirical modeling. Financial markets are the application
 domain; the core identity is statistical signal evaluation, temporal data
 integrity, and reproducible empirical modeling.
 
@@ -19,8 +18,7 @@ Market Data -> Point-in-Time Alignment -> Factor Construction ->
 Cross-Sectional Evaluation -> Forward Returns -> Spearman Rank IC ->
 Quantile Analysis -> Long-Short Diagnostics -> Performance Metrics -> Validation
 
-The repository is not a trading bot, not an investment recommendation system,
-and not a mirror of the private Bankiller codebase.
+The public repository focuses on empirical factor research and statistical evaluation rather than trading execution or investment recommendations.
 
 ## Statistical Methodology
 
