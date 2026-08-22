@@ -1,0 +1,32 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments and local config
+.venv/
+venv/
+.env
+.env.*
+
+# Generated/local outputs
+artifacts/
+logs/
+tmp/
+.cache/
+
+# Editors and OS files
+.DS_Store
+.idea/
+.vscode/
+
+# Private or licensed data must not be published here.
+data/raw/
+data/private/
+*.parquet
+*.feather
+*.h5
