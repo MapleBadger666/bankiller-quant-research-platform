@@ -1,171 +1,31 @@
 # Bankiller Quant Research Platform
 
-Bankiller is a Python-based quantitative research platform for constructing and
-empirically evaluating cross-sectional equity factors. The research workflow
-combines standardized market-data handling, forward-return construction,
-Spearman Rank IC analysis, quantile-based evaluation, long-short diagnostics,
-and reproducible validation.
+A Python example of cross-sectional factor evaluation on deterministic synthetic equity data. The repository illustrates data alignment, coverage, and rank-based diagnostics.
 
-This public repository presents the statistical research components of Bankiller, with emphasis on cross-sectional signal evaluation, temporal data integrity, and reproducible empirical modeling. Financial markets are the application
-domain; the core identity is statistical signal evaluation, temporal data
-integrity, and reproducible empirical modeling.
+## Two entry points
 
-## Overview
+- `examples/pit_fixture.py` shows point-in-time selection on a small synthetic fixture. It uses timezone-aware observation, publication, and decision timestamps and compares UTC instants. Delayed observations and revisions become visible at publication. Forward outcomes have their own label availability, with separate cutoffs for training and evaluation.
+- `examples/synthetic_factor_research.py` evaluates a daily synthetic panel for Spearman Rank IC, coverage, and quantile spread. This legacy daily example aligns by date, while the PIT fixture demonstrates explicit availability filtering.
 
-The public code demonstrates the core workflow on deterministic synthetic data:
+For an asset with close $P_{i,t}$ at aligned observation $t$, the daily example computes
 
-Market Data -> Point-in-Time Alignment -> Factor Construction ->
-Cross-Sectional Evaluation -> Forward Returns -> Spearman Rank IC ->
-Quantile Analysis -> Long-Short Diagnostics -> Performance Metrics -> Validation
+$$
+r_{i,t}^{(h)} = \frac{P_{i,t+h}}{P_{i,t}} - 1.
+$$
 
-The public repository focuses on empirical factor research and statistical evaluation rather than trading execution or investment recommendations.
+Rank IC is the correlation of the factor and return ranks across available assets on each date. Rank ICIR in this example is the mean daily IC divided by its sample standard deviation. The Q1-minus-bottom spread is an ordering diagnostic. Adjacent five-observation return windows overlap, making daily observations dependent. The compounded diagnostic, its drawdown, and any legacy square-root annualization cannot be interpreted as a tradable portfolio or its risk-adjusted performance.
 
-## Statistical Methodology
+## Reproduce locally
 
-### Forward Returns
+Use Python 3.10+ with the [declared dependencies](requirements.txt). From the checkout:
 
-For close prices \(P_{t,i}\), the horizon-\(h\) subsequent return is:
-
-\[
-r_{t,i}^{(h)} = P_{t+h,i}/P_{t,i} - 1.
-\]
-
-The implementation computes an \(h\)-period percentage change and shifts it
-back by \(h\) rows so each factor date is paired with its later outcome.
-
-### Spearman Rank IC
-
-For each date \(t\):
-
-\[
-\rho_t =
-\operatorname{Corr}(
-  \operatorname{rank}(f_{t,i}),
-  \operatorname{rank}(r_{t,i}^{(h)})
-).
-\]
-
-The calculation uses only valid paired factor and return observations. Dates
-with insufficient cross-sectional depth or constant values are omitted.
-
-### IC Stability / ICIR
-
-The RankICIR-style statistic is:
-
-\[
-\operatorname{RankICIR} = \operatorname{mean}(\rho_t) / \operatorname{sd}(\rho_t).
-\]
-
-It measures stability of cross-sectional rank association. It is not a proof of
-predictability and not an out-of-sample guarantee.
-
-### Quantile Analysis
-
-Assets are sorted cross-sectionally by factor exposure. This repository uses the
-verified convention that Q1 is the highest factor bucket and the bottom quantile
-is QK.
-
-### Long-Short Evaluation
-
-The long-short diagnostic return is:
-
-\[
-r_t^{LS} = r_t^{Q1} - r_t^{QK}.
-\]
-
-It is a statistical diagnostic for factor ordering. It is not a complete
-portfolio implementation.
-
-### Performance Diagnostics
-
-The public demo includes only verified diagnostics:
-
-- cumulative return / NAV-style compounding
-- annualized Sharpe ratio with zero risk-free rate
-- maximum drawdown
-
-It does not include transaction costs, turnover, Sortino ratio, alpha, beta, or
-portfolio optimization.
-
-## Point-in-Time Data Discipline
-
-Empirical factor research depends on temporal alignment. Observations must only
-be used when available; factor exposures and future returns must be aligned
-explicitly; and missing or non-finite values must be handled transparently. The
-synthetic panel includes an `available_at` field to make this principle visible.
-
-## Reproducible Synthetic Example
-
-Install dependencies and run:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python examples/synthetic_factor_research.py --output-dir .
-pytest
+```sh
+python -m pip install -r requirements.txt
+python examples/pit_fixture.py --output /tmp/pit-fixture.json
+python examples/synthetic_factor_research.py --seed 2026 --output-dir /tmp/bankiller-demo
+python -m pytest
 ```
 
-The generated data is labeled `SYNTHETIC / DEMONSTRATION DATA`. Synthetic
-outputs demonstrate the pipeline only; they are not investment-performance
-results.
+The examples also accept explicit output paths when called from another working directory. See [architecture](docs/architecture.md), [methodology](docs/methodology.md), and [reproducibility](docs/reproducibility.md).
 
-## Example Outputs
-
-All figures below are illustrative output using synthetic data; not an
-investment-performance result.
-
-![Rank IC time series](figures/rank_ic_timeseries.png)
-
-![Quantile cumulative returns](figures/quantile_cumulative_returns.png)
-
-![Long-short cumulative return](figures/long_short_cumulative_return.png)
-
-![Long-short drawdown](figures/drawdown.png)
-
-![Factor coverage](figures/factor_coverage.png)
-
-## Architecture
-
-See [docs/architecture.md](docs/architecture.md) for the research-layer view:
-data panel, point-in-time alignment, factors, forward returns, cross-sectional
-evaluation, diagnostics, artifacts, and tests.
-
-## Testing and Research Integrity
-
-The public tests cover deterministic synthetic data, schema validation,
-forward-return alignment, Rank IC correctness, missing-data handling, quantile
-direction, Q1-minus-bottom long-short construction, Sharpe ratio, maximum
-drawdown, and an end-to-end synthetic run.
-
-## Repository Structure
-
-```text
-src/bankiller_research/       Public research modules
-examples/                     Synthetic demonstration script
-data/synthetic/               Generated synthetic demo data
-results/synthetic/            Generated synthetic diagnostic tables
-figures/                      Generated synthetic demo figures
-docs/                         Methodology, architecture, reproducibility
-tests/                        Compact public test suite
-```
-
-## Data Policy
-
-Raw A-share market data are not distributed. Raw private datasets, licensed
-market data, credentials, private reports, and internal development artifacts
-are excluded. See [data/README.md](data/README.md).
-
-## Limitations
-
-- The public example uses synthetic data and is not representative of real
-  investment performance.
-- Full-sample diagnostics are not out-of-sample evidence.
-- The public repository is a curated research showcase, not the complete private
-  Bankiller system.
-- Transaction costs, turnover, borrowing constraints, and live execution are not
-  modeled here.
-
-## Tools
-
-The public code uses Python, NumPy, pandas, SciPy, Matplotlib, and pytest.
+**All results and figures use synthetic data.** The diagnostics omit execution, turnover, transaction costs, and real holdings. This repository contains no real investment performance.
